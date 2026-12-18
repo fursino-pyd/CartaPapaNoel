@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cartas a Papá Noel</title>
+<meta name="claude:search" content="Página navideña con un sobre que se gira y se abre deslizando la solapa. Se saca la carta a Papá Noel, se completa con nombre, edad, cómo te portaste y lista de regalos con links, se guarda en el sobre, se cierra y se envía al Polo Norte. Nieve, luces y música de cascabeles.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1630">
+<meta name="description" content="Escribí tu carta a Papá Noel y enviála al Polo Norte.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Caveat:wght@500;700&family=Fredoka:wght@400;500&display=swap">
+<style>
+:root{--night:#0b1630;--night2:#1a2b57;--red:#c8102e;--brick:#b5403a;--gold:#f6c85f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:#fff;font-family:"Caveat",cursive,sans-serif;font-size:1.25rem;background:radial-gradient(ellipse at 50% 0%,var(--night2),var(--night) 70%) fixed;overflow-x:hidden}
+canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.lights{display:flex;justify-content:space-around;position:relative;height:46px;margin:0 -10px}
+.lights::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:#2d3a5f}
+.lights i{width:14px;height:20px;border-radius:50% 50% 55% 55%;margin-top:6px;animation:glow 2.4s ease-in-out infinite}
+.lights i:nth-child(4n+1){background:var(--red);color:var(--red)}
+.lights i:nth-child(4n+2){background:var(--gold);color:var(--gold);animation-delay:.6s}
+.lights i:nth-child(4n+3){background:#4fc3a1;color:#4fc3a1;animation-delay:1.2s}
+.lights i:nth-child(4n){background:#6fa8ff;color:#6fa8ff;animation-delay:1.8s}
+@keyframes glow{0%,100%{opacity:.35;box-shadow:0 0 2px currentColor}50%{opacity:1;box-shadow:0 0 18px 5px currentColor}}
+main{max-width:640px;margin:0 auto;padding:8px 18px 50px;text-align:center}
+h1{font-family:"Mountains of Christmas",cursive;font-size:clamp(2.3rem,9vw,3.6rem);margin:8px 0 2px;line-height:1.05;color:var(--gold);text-shadow:0 0 24px rgba(246,200,95,.45)}
+#hint{margin:0 auto;min-height:3em;max-width:420px}
+button{font:inherit}
+#sound{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:60;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:6px 14px;font-size:1.05rem;cursor:pointer}
+button:focus-visible,input:focus-visible,.scene:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* sobre */
+.scene{width:min(86vw,350px);margin:128px auto 22px;perspective:1200px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.flip{position:relative;aspect-ratio:3/2;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.flip.back{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:preserve-3d}
+.front{background:#ecdcb8;box-shadow:0 16px 40px rgba(0,0,0,.5);color:#111;text-align:left}
+.back{transform:rotateY(180deg)}
+.from{position:absolute;left:14px;top:12px;font-size:1.15rem;line-height:1.15}
+.to{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:1.8rem;line-height:1.1}
+.to small{font-size:1.35rem}
+.inside{position:absolute;inset:0;background:#c9ae78;border-radius:6px;box-shadow:0 16px 40px rgba(0,0,0,.5);z-index:1}
+.paper{position:absolute;left:7%;top:14%;width:86%;height:78%;background:#fff repeating-linear-gradient(transparent 0 15px,#e6c3c0 15px 16px);border-radius:3px;z-index:2;transition:transform .7s ease}
+.paper.out{transform:translateY(-135%)}
+.pocket{position:absolute;inset:0;background:#f1e4c4;border-radius:6px;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:3}
+.flap{position:absolute;left:0;right:0;top:0;height:55%;background:#e3cf9f;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .8s ease;z-index:4}
+.opened .flap{transform:rotateX(180deg);z-index:0}
+.seal{position:absolute;left:50%;top:55%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--red);box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:5;text-align:center;line-height:30px;font-size:15px;transition:opacity .4s}
+.opened .seal{opacity:0}
+.scene.fly{animation:fly 3s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes fly{0%{transform:none}20%{transform:translateY(10px) scale(1.04)}100%{transform:translate(150px,-130vh) rotate(20deg) scale(.2);opacity:0}}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:6px 16px;cursor:pointer}
+.send{font-family:"Mountains of Christmas",cursive;font-size:1.7rem;color:#fff;background:var(--red);border:0;border-radius:99px;padding:10px 32px;cursor:pointer;box-shadow:0 6px 0 #8c0b21,0 12px 24px rgba(200,16,46,.4)}
+.send:active{transform:translateY(4px);box-shadow:0 2px 0 #8c0b21}
+[hidden]{display:none!important}
+.msg{min-height:1.6em;margin-top:12px;color:var(--gold)}
+/* estampillas */
+.stamp{position:absolute;width:92px;height:104px;border:6px solid #fbf2e8;outline:2px dotted #fbf2e8;outline-offset:2px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.santa{background:linear-gradient(#f4dfcf 0 24%,#c0392b 24% 58%,#25201f 58% 72%,#c0392b 72%)}
+.santa i{position:absolute;left:50%;top:50%;width:20px;height:24px;margin-left:-10px;background:#f1c453;box-shadow:inset 0 0 0 4px #25201f}
+.deer{width:64px;height:64px;background:#f5dcc9;display:flex;align-items:center;justify-content:center;font-size:2rem}
+.front .stamp{right:14px;top:14px;width:54px;height:62px;border-width:4px}
+.front .santa i{width:12px;height:14px;margin-left:-6px;box-shadow:inset 0 0 0 3px #25201f}
+/* carta */
+.ov{position:fixed;inset:0;z-index:40;background:rgba(7,12,28,.85);overflow:auto;display:flex;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px))}
+.sheet{position:relative;margin:auto;width:100%;max-width:500px;background:#fff;color:#111;border-radius:4px;padding:34px 24px 26px;font-family:"Fredoka",sans-serif;font-size:1.05rem;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:rise .8s cubic-bezier(.2,.8,.3,1)}
+.sheet.tuck{animation:tuck .8s ease-in forwards}
+@keyframes rise{from{transform:translateY(60vh) scale(.5);opacity:0}}
+@keyframes tuck{to{transform:translateY(70vh) scale(.25);opacity:0}}
+.sheet .santa{right:12px;top:-10px}
+.sheet .deer{right:-8px;top:128px}
+.sheet h2{font-weight:500;font-size:2.5rem;line-height:1.1;color:var(--brick);margin:0 84px 30px 0}
+.sheet p{margin:14px 0 6px}
+.sheet input[type=text],.sheet input:not([type]),.sheet input[type=url]{font-family:"Caveat",cursive;font-size:1.5rem;color:#000;background:transparent;border:0;border-bottom:1px solid #c58a86;border-radius:0;padding:0 2px;height:30px;min-width:0}
+#name{width:58%}
+#age{width:64px;text-align:center}
+.wrow{align-items:center}
+.wrow .remove{flex:0 0 34px;width:34px;height:34px;border:1px solid #d7aaa5;border-radius:50%;background:#fff;color:var(--brick);font:500 1rem "Fredoka",sans-serif;cursor:pointer}
+.wrow input{min-width:0}
+.sheet input:focus{outline:none;border-bottom:2px solid var(--brick)}
+.sheet .field-error{border-bottom:2px solid #c8102e!important}
+@media(max-width:380px){.sheet{padding:30px 17px 22px}.sheet h2{font-size:2.15rem}.wrow{gap:6px}.wrow .remove{flex-basis:30px;width:30px;height:30px}}
+.opts label{display:flex;align-items:center;gap:12px;margin:10px 0;cursor:pointer}
+.opts input{position:absolute;opacity:0}
+.opts span{width:22px;height:22px;border:2px solid var(--brick);border-radius:50%;flex:none}
+.opts input:checked+span{background:radial-gradient(var(--brick) 0 45%,transparent 50%)}
+.opts input:focus-visible+span{outline:3px solid var(--gold)}
+.wrow{display:flex;gap:10px;margin-top:10px}
+.wrow input{flex:1 1 0;width:100%}
+.wrow .l{flex:.8 1 0}
+.more{background:none;border:0;color:var(--brick);cursor:pointer;font-family:inherit;font-size:1rem;padding:6px 0}
+.fin{color:var(--brick);font-size:1.5rem;margin:18px 0 8px}
+.sheet .msg{color:var(--brick);text-align:center;margin:0 0 8px}
+.sheet .send{display:block;margin:6px auto 0}
+@media (prefers-reduced-motion:reduce){.lights i{animation:none;opacity:.9}.flip,.flap,.paper{transition-duration:.01s}.scene.fly,.sheet,.sheet.tuck{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<button id="sound" aria-pressed="false">🔔 Activar sonido</button>
+<div class="lights" aria-hidden="true"></div>
+<main>
+  <h1>Querido Papá Noel</h1>
+  <p id="hint" role="status"></p>
+  <div class="scene" id="scene" tabindex="0" aria-label="Sobre para Papá Noel. Deslizá o usá las flechas del teclado.">
+    <div class="flip" id="flip">
+      <div class="face front">
+        <div class="from">De:<br>Castro 928</div>
+        <div class="stamp santa"><i></i></div>
+        <div class="to">Para:<br>Papá Noel<br><small>Polo Norte</small></div>
+      </div>
+      <div class="face back">
+        <div class="inside"></div><div class="paper" id="paper"></div><div class="pocket"></div>
+        <div class="flap"></div><div class="seal">🎄</div>
+      </div>
+    </div>
+  </div>
+  <div class="row"><button class="ghost" id="turn">🔄 Girar sobre</button><button class="send" id="send" hidden>Enviar a Papá Noel</button><button class="ghost" id="again" hidden>Escribir otra carta</button></div>
+  <div class="msg" id="msg" role="status"></div>
+</main>
+
+<div class="ov" id="ov" hidden>
+  <form class="sheet" id="sheet" onsubmit="return false">
+    <div class="stamp santa"><i></i></div><div class="stamp deer" aria-hidden="true">🦌</div>
+    <h2>Carta a Papá Noel</h2>
+    <p>¡Hola! Me llamo <input type="text" id="name" maxlength="40" aria-label="Tu nombre" autocomplete="given-name"></p>
+    <p>Tengo <input type="number" id="age" min="1" max="120" step="1" inputmode="numeric" aria-label="Tu edad"> años de edad.</p>
+    <p>Este año me he portado:</p>
+    <div class="opts">
+      <label><input type="radio" name="beh" value="Muy bien" checked><span></span>Muy bien</label>
+      <label><input type="radio" name="beh" value="Bien"><span></span>Bien</label>
+      <label><input type="radio" name="beh" value="Lo he intentado"><span></span>Lo he intentado</label>
+    </div>
+    <p>Esta Navidad me encantaría recibir:</p>
+    <div id="rows"></div>
+    <button type="button" class="more" id="more">+ otro regalo</button>
+    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;opacity:0" aria-label="No completar este campo">
+    <p>¡Gracias por todo lo que haces, Papá Noel! Te deseo una Navidad mágica y llena de amor.</p>
+    <p class="fin">¡Felices fiestas!</p>
+    <div class="msg" id="omsg" role="status"></div>
+    <button type="button" class="send" id="store">Guardar en el sobre</button>
+  </form>
+</div>
+
+<script>
+(function(){
+// Pegá aquí tu endpoint de Formspree (ejemplo: https://formspree.io/f/abcdwxyz).
+var FORM_URL='https://formspree.io/f/xeaklpgd';
+var $=function(i){return document.getElementById(i)};
+var L=document.querySelector('.lights'),i;for(i=0;i<18;i++)L.appendChild(document.createElement('i'));
+
+// nieve
+var cv=$('snow'),cx=cv.getContext('2d'),W,H,fl=[],reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+for(i=0;i<(reduce?30:100);i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.8,s:Math.random()*.9+.35,p:Math.random()*6});
+(function tick(t){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.85)';
+fl.forEach(function(f){f.y+=f.s;f.x+=Math.sin(t/1200+f.p)*.4;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()});
+if(!reduce)requestAnimationFrame(tick)})(0);
+
+// sonido sintetizado
+var ac,master,on=false,timer,btn=$('sound'),N={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
+var tune='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2'.split(' ').map(function(s){return[N[s[0]],parseFloat(s.slice(1))]});
+function tone(f,t,d,v,ty){var o=ac.createOscillator(),g=ac.createGain();o.type=ty||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
+function bell(f,t,d,v){tone(f,t,d,v);tone(f*2.76,t,d*.6,v*.35,'sine')}
+function song(){if(!on)return;var t=ac.currentTime+.05;tune.forEach(function(n){bell(n[0],t,Math.min(n[1]*.43,1.2),.2);t+=n[1]*.27});timer=setTimeout(song,(t-ac.currentTime+1.5)*1000)}
+function ensure(){if(!ac){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();master=ac.createGain();master.gain.value=.5;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}
+btn.onclick=function(){ensure();if(!ac)return;on=!on;btn.setAttribute('aria-pressed',on);btn.textContent=on?'🔕 Silenciar':'🔔 Activar sonido';clearTimeout(timer);if(on)song()};
+function sfx(k){if(!on||!ac)return;var t=ac.currentTime;if(k==='add'){bell(1318,t,.5,.16);bell(1760,t+.09,.6,.13)}else[523,659,784,1047,1319].forEach(function(f,j){bell(f,t+j*.11,1.4,.2)})}
+
+// regalos
+var rows=$('rows');
+function addRow(){if(rows.children.length>=8)return;var d=document.createElement('div');d.className='wrow';
+d.innerHTML='<input type="text" class="g" maxlength="60" placeholder="Regalo" aria-label="Regalo"><input type="url" class="l" maxlength="300" placeholder="Link (opcional)" aria-label="Link del regalo"><button type="button" class="remove" aria-label="Eliminar regalo" title="Eliminar regalo">×</button>';
+d.querySelector('.remove').onclick=function(){if(rows.children.length>1){d.remove();$('more').hidden=false}else{d.querySelector('.g').value='';d.querySelector('.l').value=''}};
+rows.appendChild(d)}
+for(i=0;i<4;i++)addRow();
+$('more').onclick=function(){addRow();sfx('add');if(rows.children.length>=8)$('more').hidden=true};
+function wishes(){var o=[];[].forEach.call(rows.children,function(r){var g=r.querySelector('.g').value.trim(),l=r.querySelector('.l').value.trim();if(!g)return;if(l){try{var u=new URL(/^https?:\/\//i.test(l)?l:'https://'+l);if(u.protocol!=='http:'&&u.protocol!=='https:')return;l=u.href}catch(e){return}}o.push({regalo:g,enlace:l})});return o}
+
+// sobre
+var scene=$('scene'),flip=$('flip'),paper=$('paper'),ov=$('ov'),sheet=$('sheet'),st='closed',hint=$('hint'),mg=$('msg');
+var H0='Girá el sobre para ver a dónde viaja, y deslizá la solapa hacia arriba para abrirlo.';
+function say(t){hint.textContent=t}say(H0);
+$('turn').onclick=function(){flip.classList.toggle('back')};
+var sx=0,sy=0,down=false;
+scene.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;down=true});
+addEventListener('pointerup',function(e){if(down){down=false;swipe(e.clientX-sx,e.clientY-sy)}});
+scene.addEventListener('pointercancel',function(){down=false});
+scene.onkeydown=function(e){var m={ArrowUp:[0,-60],ArrowDown:[0,60],ArrowLeft:[-60,0],ArrowRight:[60,0]}[e.key];if(m){e.preventDefault();swipe(m[0],m[1])}};
+function swipe(dx,dy){if(st==='writing'||st==='sending'||st==='sent')return;
+if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){flip.classList.toggle('back');return}
+if(Math.abs(dy)<40)return;
+var back=flip.classList.contains('back');
+if(!back){if(st!=='sealed')say('Primero girá el sobre 🔄 para ver la solapa.');return}
+if(dy<0&&st==='closed'){ensure();scene.classList.add('opened');st='open';sfx('add');say('¡Abierto! Ahora sacá la carta deslizando hacia arriba.')}
+else if(dy<0&&st==='open'){pull()}
+else if(dy>0&&st==='stored'){ensure();scene.classList.remove('opened');st='sealed';$('send').hidden=false;sfx('add');say('Sobre cerrado. ¡Tocá Enviar para mandarlo al Polo Norte!')}}
+function pull(){st='writing';paper.classList.add('out');sfx('add');setTimeout(function(){ov.hidden=false;ov.scrollTop=0;document.body.style.overflow='hidden'},550)}
+$('store').onclick=function(){var om=$('omsg'),name=$('name'),age=$('age'),wish=wishes();
+name.classList.remove('field-error');age.classList.remove('field-error');
+if(!name.value.trim()){om.textContent='Contame cómo te llamás para poder escribir tu carta ✍️';name.classList.add('field-error');name.focus();return}
+if(age.value&&(Number(age.value)<1||Number(age.value)>120||!Number.isInteger(Number(age.value)))){om.textContent='Revisá la edad: ingresá un número válido.';age.classList.add('field-error');age.focus();return}
+if(!wish.length){om.textContent='Escribí al menos un regalo que te gustaría recibir 🎁';return}
+var badLink=false;[].forEach.call(rows.children,function(r){var v=r.querySelector('.l').value.trim();if(v){try{new URL(/^https?:\/\//i.test(v)?v:'https://'+v)}catch(e){badLink=true;r.querySelector('.l').classList.add('field-error')}}});
+if(badLink){om.textContent='Hay un enlace que parece incorrecto. Revisalo o dejalo vacío.';return}
+om.textContent='';sheet.classList.add('tuck');sfx('add');
+setTimeout(function(){ov.hidden=true;sheet.classList.remove('tuck');document.body.style.overflow='';paper.classList.remove('out');st='stored';say('Carta guardada. Ahora cerrá la solapa deslizando hacia abajo.')},800)};
+
+// Envío real mediante Formspree
+$('send').onclick=function(){if(st!=='sealed')return;
+var endpoint=FORM_URL.trim(),nm=$('name').value.trim(),wish=wishes(),age=$('age').value.trim();
+if($('website').value.trim())return;
+if(!nm||!wish.length){say('Volvé a completar tu carta antes de enviarla.');return}
+if(!/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(endpoint)){mg.textContent='Falta conectar el formulario: pegá tu endpoint de Formspree en el HTML.';return}
+st='sending';var sendBtn=$('send');sendBtn.disabled=true;sendBtn.textContent='Enviando…';sendBtn.setAttribute('aria-busy','true');
+var chk=document.querySelector('input[name=beh]:checked');
+var payload={nombre:nm,edad:age||'No especificada',portamiento:chk?chk.value:'',deseos:wish.map(function(w,k){return (k+1)+'. '+w.regalo+(w.enlace?' - '+w.enlace:'')}).join('\n'),_subject:'Nueva carta a Papá Noel - '+nm};
+// Envío URL-encoded: no depende de que Formspree devuelva un JSON válido.
+var formData=new URLSearchParams();
+Object.keys(payload).forEach(function(key){formData.append(key,payload[key])});
+fetch(endpoint,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:formData.toString()})
+.then(function(r){return r.text().then(function(body){var data={};try{data=body?JSON.parse(body):{}}catch(e){}if(!r.ok){var detail=(data.errors||[]).map(function(x){return x.message}).filter(Boolean).join(' ');throw new Error(detail||('Formspree respondió con el estado '+r.status+'.'))}return data})})
+.then(function(){st='sent';sendBtn.hidden=true;sendBtn.disabled=false;sendBtn.removeAttribute('aria-busy');$('turn').hidden=true;flip.classList.remove('back');say('');mg.textContent='';scene.classList.add('fly');sfx('send');setTimeout(function(){mg.textContent='¡Listo, '+nm+'! Los elfos ya recibieron tu carta 🎄';$('again').hidden=false},2900)})
+.catch(function(err){st='sealed';sendBtn.disabled=false;sendBtn.removeAttribute('aria-busy');sendBtn.textContent='Enviar a Papá Noel';var detail=err&&err.message?err.message:'No se pudo establecer conexión con Formspree.';mg.textContent='No se pudo enviar la carta. '+detail+' Revisá que el formulario esté activo y que el correo esté verificado; después intentá nuevamente.';console.error('Error al enviar la carta:',err)});
+};
+$('again').onclick=function(){sheet.reset();rows.innerHTML='';for(var j=0;j<4;j++)addRow();$('more').hidden=false;$('send').disabled=false;$('send').removeAttribute('aria-busy');$('send').textContent='Enviar a Papá Noel';scene.classList.remove('fly','opened');flip.classList.remove('back');paper.classList.remove('out');st='closed';$('again').hidden=true;$('turn').hidden=false;mg.textContent='';say(H0)};
+})();
+</script>
+</body>
+</html>
